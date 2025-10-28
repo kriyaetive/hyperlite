@@ -1,0 +1,46 @@
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Documentation
+/doc/
+
+# Test and coverage
+*.profraw
+*.profdata
+/coverage/
+lcov.info
+cobertura.xml
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Benchmark results
+*.criterion/

@@ -1,0 +1,60 @@
+name: Question
+description: Ask a question or request help with Hyperlite
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your question! Please provide as much context as possible to help us assist you.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: What's your question?
+      description: Ask your question clearly and concisely.
+      placeholder: How do I...?
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What are you trying to achieve? Provide relevant code if applicable.
+      placeholder: |
+        I'm trying to build a REST API that...
+        
+        ```rust
+        // Your code here
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: What solutions or approaches have you attempted?
+      placeholder: I tried... but it didn't work because...
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: docs
+    attributes:
+      label: Documentation
+      description: Have you checked the existing documentation?
+      options:
+        - label: I have checked the README
+        - label: I have checked the examples (hello_world, with_state, with_middleware)
+        - label: I have checked the API documentation on docs.rs
+
+  - type: checkboxes
+    id: conduct
+    attributes:
+      label: Code of Conduct
+      description: By submitting this issue, you agree to follow our Code of Conduct.
+      options:
+        - label: I have read and agree to follow the Code of Conduct
+          required: true

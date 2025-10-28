@@ -1,0 +1,88 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Hyperlite
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the form below to help us investigate and fix the issue.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+      placeholder: When I try to..., I expect... but instead...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Provide a minimal reproducible example. Include code snippets if possible.
+      placeholder: |
+        1. Create a router with...
+        2. Call serve() with...
+        3. Send request to...
+        4. See error
+      value: |
+        ```rust
+        // Your minimal reproducible example here
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen.
+      placeholder: I expected the router to...
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What actually happened. Include error messages if applicable.
+      placeholder: Instead, I got the error...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Please provide version information.
+      value: |
+        - Hyperlite version: [e.g., 0.1.0]
+        - Rust version: [output of `rustc --version`]
+        - Operating system: [e.g., Ubuntu 22.04, macOS 14.0, Windows 11]
+        - Architecture: [e.g., x86_64, aarch64]
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add any other context, logs, or screenshots about the problem.
+      placeholder: |
+        Logs:
+        ```
+        [paste logs here]
+        ```
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: conduct
+    attributes:
+      label: Code of Conduct
+      description: By submitting this issue, you agree to follow our Code of Conduct.
+      options:
+        - label: I have read and agree to follow the Code of Conduct
+          required: true
