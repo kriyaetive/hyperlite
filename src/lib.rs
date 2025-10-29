@@ -71,7 +71,7 @@
 //! Run any example via `cargo run --example <name>`.
 //!
 //! ## Request Extraction
-//! ```rust,ignore
+//! ```rust,no_run
 //! use bytes::Bytes;
 //! use hyper::{Method, Request, Response, StatusCode};
 //! use hyperlite::{parse_json_body, path_param, query_params, BoxBody, BoxError, Router, success};
@@ -119,8 +119,8 @@
 //!     Ok(success(StatusCode::OK, Post { id: post_id, title: "Example".into() }))
 //! }
 //!
-//! # tokio::main
-//! async fn main() -> Result<(), BoxError> {
+//! #[tokio::main]
+//! # async fn main() -> Result<(), BoxError> {
 //!     let state = AppState;
 //!     let router = Router::new(state)
 //!         .route("/posts", Method::POST, Arc::new(|req, state| Box::pin(create_post(req, state))))

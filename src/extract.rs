@@ -275,10 +275,11 @@ pub fn path_params(req: &Request<BoxBody>) -> Result<HashMap<String, String>, Bo
 ///
 /// # Examples
 /// ```rust,ignore
+/// use bytes::Bytes;
 /// use hyper::{Request, Uri};
 /// use hyperlite::{path_param, BoxBody, BoxError, PathParams};
 /// use std::collections::HashMap;
-/// use http_body_util::Empty;
+/// use http_body_util::{BodyExt, Empty};
 /// use uuid::Uuid;
 ///
 /// fn handler(req: Request<BoxBody>) -> Result<Uuid, BoxError> {
@@ -287,7 +288,7 @@ pub fn path_params(req: &Request<BoxBody>) -> Result<HashMap<String, String>, Bo
 ///
 /// let mut req = Request::builder()
 ///     .uri(Uri::from_static("/users/6f9619ff-8b86-d011-b42d-00cf4fc964ff"))
-///     .body(BoxBody::new(Empty::<Bytes>::new()))
+///     .body(Empty::<Bytes>::new().map_err(|err| match err {}).boxed())
 ///     .unwrap();
 /// let mut params = HashMap::new();
 /// params.insert(
@@ -326,9 +327,10 @@ where
 ///
 /// # Examples
 /// ```rust,ignore
+/// use bytes::Bytes;
 /// use hyper::{Request, Uri};
 /// use hyperlite::{get_extension, BoxBody, BoxError};
-/// use http_body_util::Empty;
+/// use http_body_util::{BodyExt, Empty};
 /// use uuid::Uuid;
 ///
 /// fn handler(req: Request<BoxBody>) -> Result<Uuid, BoxError> {
@@ -337,7 +339,7 @@ where
 ///
 /// let mut req = Request::builder()
 ///     .uri(Uri::from_static("/"))
-///     .body(BoxBody::new(Empty::<Bytes>::new()))
+///     .body(Empty::<Bytes>::new().map_err(|err| match err {}).boxed())
 ///     .unwrap();
 /// let user_id = Uuid::nil();
 /// req.extensions_mut().insert(user_id);
