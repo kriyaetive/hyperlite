@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-## [0.1.0] - 2024-XX-XX
+## [0.1.0] - 2025-10-30
 
 ### Added
 - Core router implementation with path-based routing using matchit
