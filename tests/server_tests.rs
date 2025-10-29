@@ -62,9 +62,11 @@ async fn send_request(addr: SocketAddr, request: Request<Full<Bytes>>) -> Respon
     let (mut sender, connection) = http1::handshake(io).await.expect("client handshake failed");
 
     tokio::spawn(async move {
-        if let Err(_err) = connection.await {
+        if let Err(err) = connection.await {
             #[cfg(feature = "tracing")]
             tracing::error!(?err, "client connection error");
+            #[cfg(not(feature = "tracing"))]
+            let _ = err;
         }
     });
 
