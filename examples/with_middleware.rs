@@ -122,7 +122,7 @@ where
         }
 
         let future = self.inner.call(req);
-        Box::pin(async move { future.await })
+        Box::pin(future)
     }
 }
 
@@ -245,7 +245,7 @@ where
 
         let request_id_layer = SetRequestIdLayer::x_request_id(MakeRequestUuid);
         let propagate_layer = PropagateRequestIdLayer::x_request_id();
-        let trace_layer = RequestTracingLayer::default();
+        let trace_layer = RequestTracingLayer;
 
         let service = ServiceBuilder::new()
             // Request IDs must be generated before any other middleware executes.

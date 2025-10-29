@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2021"
 authors = ["Hyperlite - Kriyaetive"]
 license = "MIT"
-license-file = "LICENSE"
 description = "Lightweight HTTP framework built on hyper, tokio, and tower"
 repository = "https://github.com/kriyaetive/hyperlite"
 homepage = "https://github.com/kriyaetive/hyperlite"
@@ -33,7 +32,7 @@ hyper-util = { version = "0.1", features = [
     "http1",
     "service",
 ] }
-matchit = "0.8"
+matchit = "0.9"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 serde_urlencoded = "0.7"

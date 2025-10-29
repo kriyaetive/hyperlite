@@ -62,7 +62,7 @@ async fn send_request(addr: SocketAddr, request: Request<Full<Bytes>>) -> Respon
     let (mut sender, connection) = http1::handshake(io).await.expect("client handshake failed");
 
     tokio::spawn(async move {
-        if let Err(err) = connection.await {
+        if let Err(_err) = connection.await {
             #[cfg(feature = "tracing")]
             tracing::error!(?err, "client connection error");
         }
@@ -229,7 +229,7 @@ async fn test_connection_handler_clone() {
             .uri(&uri)
             .body(Full::new(Bytes::new()))
             .unwrap();
-    let response = send_request_with_timeout(addr, request).await;
+        let response = send_request_with_timeout(addr, request).await;
         assert_eq!(response.status(), StatusCode::OK);
     }
 
@@ -315,7 +315,7 @@ async fn test_serve_with_router() {
             .uri(uri)
             .body(Full::new(Bytes::new()))
             .unwrap();
-    let response = send_request_with_timeout(addr, request).await;
+        let response = send_request_with_timeout(addr, request).await;
         let json = response_json(response).await;
         assert_eq!(json["data"], expected);
     }

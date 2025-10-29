@@ -180,7 +180,7 @@ async fn main() -> Result<(), BoxError> {
             Arc::new(|req, state| Box::pin(list_users_handler(req, state))),
         )
         .route(
-            "/users/:id",
+            "/users/{id}",
             Method::GET,
             Arc::new(|req, state| Box::pin(get_user_handler(req, state))),
         );

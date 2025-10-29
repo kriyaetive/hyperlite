@@ -133,7 +133,7 @@ async fn test_parse_json_body_size_limit() {
     let filler_len = target_size - prefix.len() - suffix.len();
     let mut payload = Vec::with_capacity(target_size);
     payload.extend_from_slice(prefix);
-    payload.extend(std::iter::repeat(b'a').take(filler_len));
+    payload.extend(std::iter::repeat_n(b'a', filler_len));
     payload.extend_from_slice(suffix);
     assert_eq!(payload.len(), target_size);
 
@@ -153,7 +153,9 @@ async fn test_parse_json_body_size_limit() {
 
     let err = parse_json_body::<CreateUser>(request).await.unwrap_err();
     let io_err = expect_io_error_kind(err, io::ErrorKind::InvalidData);
-    assert!(io_err.to_string().contains("Request body exceeds 1MB limit"));
+    assert!(io_err
+        .to_string()
+        .contains("Request body exceeds 1MB limit"));
 }
 
 #[tokio::test]
@@ -465,7 +467,11 @@ async fn test_extract_all() {
         name: String,
     }
 
-    let mut request = build_json_request(Method::POST, "/combo?q=test&limit=2", json!({"name": "Alice"}));
+    let mut request = build_json_request(
+        Method::POST,
+        "/combo?q=test&limit=2",
+        json!({"name": "Alice"}),
+    );
     let mut map = HashMap::new();
     map.insert("id".into(), "42".into());
     request.extensions_mut().insert(PathParams(map));

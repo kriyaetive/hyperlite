@@ -143,7 +143,7 @@ where
             .expect("order vec poisoned")
             .push_back(self.label);
         let future = self.inner.call(req);
-        Box::pin(async move { future.await })
+        Box::pin(future)
     }
 }
 
@@ -203,7 +203,7 @@ where
         req.headers_mut()
             .insert(self.name.clone(), self.value.clone());
         let future = self.inner.call(req);
-        Box::pin(async move { future.await })
+        Box::pin(future)
     }
 }
 
@@ -332,7 +332,7 @@ where
     fn call(&mut self, mut req: Request<BoxBody>) -> Self::Future {
         req.extensions_mut().insert(self.value.clone());
         let future = self.inner.call(req);
-        Box::pin(async move { future.await })
+        Box::pin(future)
     }
 }
 
@@ -385,7 +385,7 @@ where
     fn call(&mut self, req: Request<BoxBody>) -> Self::Future {
         self.state.increment();
         let future = self.inner.call(req);
-        Box::pin(async move { future.await })
+        Box::pin(future)
     }
 }
 
@@ -445,7 +445,7 @@ where
         if authorised {
             req.extensions_mut().insert(String::from("user-123"));
             let future = self.inner.call(req);
-            Box::pin(async move { future.await })
+            Box::pin(future)
         } else {
             Box::pin(async move {
                 Ok(failure(
@@ -582,7 +582,7 @@ where
         *counter += 1;
         drop(counter);
         let future = self.inner.call(req);
-        Box::pin(async move { future.await })
+        Box::pin(future)
     }
 }
 
@@ -636,8 +636,8 @@ async fn test_middleware_order() {
     // Tower's layering order can change between versions, so just ensure both
     // middleware labels are observed and the inner layer runs before the outer.
     assert_eq!(recorded.len(), 2);
-    assert!(recorded.iter().any(|label| *label == "inner"));
-    assert!(recorded.iter().any(|label| *label == "outer"));
+    assert!(recorded.contains(&"inner"));
+    assert!(recorded.contains(&"outer"));
     let inner_idx = recorded
         .iter()
         .position(|label| *label == "inner")
@@ -646,7 +646,10 @@ async fn test_middleware_order() {
         .iter()
         .position(|label| *label == "outer")
         .expect("missing outer middleware label");
-    assert!(inner_idx < outer_idx, "expected inner middleware to run before outer");
+    assert!(
+        inner_idx < outer_idx,
+        "expected inner middleware to run before outer"
+    );
 }
 
 #[tokio::test]

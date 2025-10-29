@@ -136,7 +136,7 @@ async fn test_router_exact_match() {
 async fn test_router_path_params() {
     let state = TestState::new();
     let router = Router::new(state.clone()).route(
-        "/users/:id",
+        "/users/{id}",
         Method::GET,
         Arc::new(|req, _| {
             Box::pin(async move {
@@ -168,7 +168,7 @@ async fn test_router_path_params() {
 async fn test_router_multiple_path_params() {
     let state = TestState::new();
     let router = Router::new(state.clone()).route(
-        "/users/:user_id/posts/:post_id",
+        "/users/{user_id}/posts/{post_id}",
         Method::GET,
         Arc::new(|req, _| {
             Box::pin(async move {
@@ -185,11 +185,7 @@ async fn test_router_multiple_path_params() {
     let response = router
         .clone()
         .oneshot({
-            let req = build_request(
-                Method::GET,
-                "/users/10/posts/55",
-                empty_body(),
-            );
+            let req = build_request(Method::GET, "/users/10/posts/55", empty_body());
             println!("[test debug] request uri = {}", req.uri());
             req
         })
@@ -373,7 +369,7 @@ async fn test_router_method_not_allowed_allow_header() {
 async fn test_router_path_params_inserted() {
     let state = TestState::new();
     let router = Router::new(state.clone()).route(
-        "/users/:id",
+        "/users/{id}",
         Method::GET,
         Arc::new(|req, _| {
             Box::pin(async move {
@@ -405,7 +401,7 @@ async fn test_router_path_params_accessible() {
 
     let state = TestState::new();
     let router = Router::new(state.clone()).route(
-        "/users/:id",
+        "/users/{id}",
         Method::GET,
         Arc::new(|req, _| {
             Box::pin(async move {
@@ -549,7 +545,7 @@ async fn test_router_handler_error() {
         Method::GET,
         Arc::new(|_, _| {
             Box::pin(async move {
-                let error = std::io::Error::new(std::io::ErrorKind::Other, "handler error");
+                let error = std::io::Error::other("handler error");
                 Err::<Response<Full<Bytes>>, BoxError>(error.into())
             })
         }),
@@ -572,7 +568,7 @@ async fn test_router_handler_error_response_format() {
         Method::GET,
         Arc::new(|_, _| {
             Box::pin(async move {
-                let error = std::io::Error::new(std::io::ErrorKind::Other, "handler error");
+                let error = std::io::Error::other("handler error");
                 Err::<Response<Full<Bytes>>, BoxError>(error.into())
             })
         }),
@@ -586,7 +582,7 @@ async fn test_router_handler_error_response_format() {
     assert_content_type_json(&response);
 
     let json = read_body_json(response).await;
-    assert_eq!(json["error"]["code"], "INTERNAL_ERROR");
+    assert_eq!(json["errors"][0]["code"], "INTERNAL_ERROR");
 }
 
 #[tokio::test]

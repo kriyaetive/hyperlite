@@ -55,7 +55,7 @@ let router = Router::new(MyState { /* ... */ });
 let router = Router::new(state)
 	.route("/users", Method::GET, Arc::new(list_users))
 	.route("/users", Method::POST, Arc::new(create_user))
-	.route("/users/:id", Method::GET, Arc::new(get_user));
+	.route("/users/{id}", Method::GET, Arc::new(get_user));
 ```
 
 ### Handler Signature
@@ -343,7 +343,7 @@ Extract dynamic segments from URL paths:
 use hyperlite::{path_param, success};
 use uuid::Uuid;
 
-// Route: /users/:id/posts/:post_id
+// Route: /users/{id}/posts/{post_id}
 async fn get_post(
 	req: Request<BoxBody>,
 	state: Arc<AppState>,
@@ -358,7 +358,7 @@ async fn get_post(
 
 // Register route with path parameters
 let router = Router::new(state)
-	.route("/users/:id/posts/:post_id", Method::GET, Arc::new(|req, state| {
+	.route("/users/{id}/posts/{post_id}", Method::GET, Arc::new(|req, state| {
 		Box::pin(get_post(req, state))
 	}));
 ```

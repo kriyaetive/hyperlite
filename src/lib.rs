@@ -67,6 +67,7 @@
 //! - `hello_world.rs` – Minimal single-route server.
 //! - `with_state.rs` – Shared state with all extractors.
 //! - `with_middleware.rs` – Complete Tower middleware stack.
+//!
 //! Run any example via `cargo run --example <name>`.
 //!
 //! ## Request Extraction
@@ -124,7 +125,7 @@
 //!     let router = Router::new(state)
 //!         .route("/posts", Method::POST, Arc::new(|req, state| Box::pin(create_post(req, state))))
 //!         .route("/posts", Method::GET, Arc::new(|req, state| Box::pin(list_posts(req, state))))
-//!         .route("/posts/:id", Method::GET, Arc::new(|req, state| Box::pin(get_post(req, state))));
+//!         .route("/posts/{id}", Method::GET, Arc::new(|req, state| Box::pin(get_post(req, state))));
 //!
 //!     let addr: std::net::SocketAddr = "127.0.0.1:3000".parse().unwrap();
 //!     hyperlite::serve(addr, router).await
@@ -156,7 +157,9 @@ pub mod router;
 pub mod server;
 
 pub use extract::{get_extension, parse_json_body, path_param, path_params, query_params};
-pub use response::{empty, failure, not_found, success, ApiError, ResponseBody};
+pub use response::{
+    empty, failure, not_found, success, with_correlation_id, ApiError, ResponseBody,
+};
 pub use router::{BodyError, BoxBody, Handler, PathParams, Router};
 pub use server::serve;
 

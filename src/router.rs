@@ -39,7 +39,7 @@
 //! }
 //! ```
 //!
-//! Because the router implements Tower's [`Service`](tower::Service) trait, it
+//! Because the router implements Tower's [`Service`] trait, it
 //! works seamlessly with middleware stacks built using `tower::ServiceBuilder`.
 
 use std::collections::HashMap;
@@ -95,10 +95,6 @@ where
 {
     routes: MatchitRouter<Vec<Route<S>>>,
     state: Arc<S>,
-    // Keep a list of registered pattern strings to allow a lightweight fallback
-    // parameter extraction in environments where `matchit` param parsing
-    // doesn't behave as expected in tests.
-    registered: Vec<String>,
 }
 
 impl<S> Router<S>
@@ -110,32 +106,45 @@ where
         Self {
             routes: MatchitRouter::new(),
             state: Arc::new(state),
-            registered: Vec::new(),
         }
     }
 
     /// Registers a route for the given path and HTTP method.
     pub fn route(mut self, path: &str, method: Method, handler: Handler<S>) -> Self {
         // DEBUG: print registered route paths during tests
-        println!("[router debug] registering route '{}', method={}", path, method);
-        let _ = self.routes.insert(path, Vec::new());
-        // track the registered pattern for fallback matching
-        if !self.registered.contains(&path.to_string()) {
-            self.registered.push(path.to_string());
-        }
-        if let Ok(matched) = self.routes.at_mut(path) {
-            if let Some(existing) = matched
-                .value
-                .iter_mut()
-                .find(|route| route.method == method)
-            {
-                #[cfg(feature = "tracing")]
-                tracing::warn!(%path, %method, "overwriting existing route handler");
-                existing.handler = handler;
-            } else {
-                matched.value.push(Route { method, handler });
+        println!(
+            "[router debug] registering route '{}', method={}",
+            path, method
+        );
+
+        // Try to get existing routes for this path
+        match self.routes.at_mut(path) {
+            Ok(matched) => {
+                // Path already exists, add or update method handler
+                if let Some(existing) = matched
+                    .value
+                    .iter_mut()
+                    .find(|route| route.method == method)
+                {
+                    #[cfg(feature = "tracing")]
+                    tracing::warn!(%path, %method, "overwriting existing route handler");
+                    existing.handler = handler;
+                } else {
+                    matched.value.push(Route { method, handler });
+                }
+            }
+            Err(_) => {
+                // Path doesn't exist, insert new route with method
+                let routes = vec![Route { method, handler }];
+                if let Err(e) = self.routes.insert(path, routes) {
+                    #[cfg(feature = "tracing")]
+                    tracing::error!(%path, error = ?e, "failed to insert route");
+                    #[cfg(not(feature = "tracing"))]
+                    let _ = e;
+                }
             }
         }
+
         self
     }
 }
@@ -148,7 +157,6 @@ where
         Self {
             routes: self.routes.clone(),
             state: self.state.clone(),
-            registered: self.registered.clone(),
         }
     }
 }
@@ -205,34 +213,17 @@ where
             println!("[router debug] path='{}' params={:?}", path, p);
         }
 
-    // capture registered patterns for the async handler
-    let registered = self.registered.clone();
-
-    Box::pin(async move {
-            // If matchit provided a handler, use it. If params were not captured
-            // (empty), attempt a simple fallback pattern match against the
-            // registered patterns to extract parameters.
+        Box::pin(async move {
+            // If matchit provided a handler, use it. Insert path params if available.
             let response = match handler {
                 Some(route) => {
                     let mut req = req;
-                    // if matchit didn't populate params try a simple fallback
-                    if params_map.as_ref().map(|p| p.0.is_empty()).unwrap_or(true) {
-                        println!("[router debug] fallback patterns = {:?}", registered);
-                        for pattern in &registered {
-                            println!("[router debug] trying pattern '{}' against path '{}'", pattern, path);
-                            if let Some(map) = try_extract_params(pattern, &path) {
-                                println!("[router debug] pattern '{}' matched with params {:?}", pattern, map);
-                                if !map.is_empty() {
-                                    req.extensions_mut().insert(PathParams(map));
-                                    break;
-                                }
-                            }
-                        }
-                    } else if let Some(path_params) = params_map {
-                        if !path_params.0.is_empty() {
-                            req.extensions_mut().insert(path_params);
-                        }
+
+                    // First try matchit-provided params
+                    if let Some(path_params) = params_map {
+                        req.extensions_mut().insert(path_params);
                     }
+
                     req.extensions_mut().insert(state.clone());
                     match (route.handler)(req, state).await {
                         Ok(response) => response,
@@ -250,35 +241,13 @@ where
     }
 }
 
-// Naive parameter extractor: matches patterns like `/users/:id` against a path
-// `/users/42` and returns a map of { "id": "42" } on success.
-fn try_extract_params(pattern: &str, path: &str) -> Option<std::collections::HashMap<String, String>> {
-    use std::collections::HashMap;
-    let pat_parts: Vec<&str> = pattern.split('/').filter(|s| !s.is_empty()).collect();
-    let path_parts: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
-    if pat_parts.len() != path_parts.len() {
-        return None;
-    }
-    let mut map = HashMap::new();
-    for (p_seg, a_seg) in pat_parts.iter().zip(path_parts.iter()) {
-        if p_seg.starts_with(':') {
-            let key = p_seg.trim_start_matches(':').to_string();
-            map.insert(key, a_seg.to_string());
-        } else if p_seg != a_seg {
-            // debug mismatch
-            println!("[router debug] pattern segment '{}' did not match path segment '{}'", p_seg, a_seg);
-            return None;
-        }
-    }
-    Some(map)
-}
-
 fn not_found_response() -> Response<Full<Bytes>> {
     match serde_json::to_vec(&serde_json::json!({
-        "error": {
+        "success": false,
+        "errors": [{
             "code": "NOT_FOUND",
             "message": "Route not found",
-        }
+        }]
     })) {
         Ok(body) => Response::builder()
             .status(StatusCode::NOT_FOUND)
@@ -297,10 +266,11 @@ fn method_not_allowed_response(methods: Vec<Method>) -> Response<Full<Bytes>> {
         .join(", ");
 
     let body = serde_json::json!({
-        "error": {
+        "success": false,
+        "errors": [{
             "code": "METHOD_NOT_ALLOWED",
             "message": "The requested method is not allowed for this path",
-        }
+        }]
     });
 
     match serde_json::to_vec(&body) {
@@ -324,10 +294,11 @@ fn error_response(err: BoxError) -> Response<Full<Bytes>> {
     let _ = &err;
 
     match serde_json::to_vec(&serde_json::json!({
-        "error": {
+        "success": false,
+        "errors": [{
             "code": "INTERNAL_ERROR",
             "message": "An internal error occurred",
-        }
+        }]
     })) {
         Ok(body) => Response::builder()
             .status(StatusCode::INTERNAL_SERVER_ERROR)

@@ -200,7 +200,7 @@ where
 /// # Examples
 /// ```rust
 /// use bytes::Bytes;
-/// use http_body_util::Empty;
+/// use http_body_util::{BodyExt, Empty};
 /// use hyper::{Method, Request, Uri};
 /// use hyperlite::{query_params, BoxBody, BoxError};
 /// use serde::Deserialize;
@@ -216,7 +216,7 @@ where
 /// let req = Request::builder()
 ///     .method(Method::GET)
 ///     .uri(Uri::from_static("/search?q=recipe"))
-///     .body(BoxBody::new(Empty::<Bytes>::new()))
+///     .body(Empty::<Bytes>::new().map_err(|err| match err {}).boxed())
 ///     .unwrap();
 /// assert_eq!(handler(req).unwrap(), "recipe");
 /// ```
@@ -244,14 +244,14 @@ where
 /// # Examples
 /// ```rust
 /// use bytes::Bytes;
-/// use http_body_util::Empty;
+/// use http_body_util::{BodyExt, Empty};
 /// use hyper::{Request, Uri};
 /// use hyperlite::{path_params, BoxBody, PathParams};
 /// use std::collections::HashMap;
 ///
 /// let mut req = Request::builder()
 ///     .uri(Uri::from_static("/users/123"))
-///     .body(BoxBody::new(Empty::<Bytes>::new()))
+///     .body(Empty::<Bytes>::new().map_err(|err| match err {}).boxed())
 ///     .unwrap();
 /// let mut params = HashMap::new();
 /// params.insert("id".to_string(), "123".to_string());
