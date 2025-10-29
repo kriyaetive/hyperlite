@@ -13,6 +13,9 @@ keywords = ["http", "web", "framework", "hyper", "tower"]
 categories = ["web-programming::http-server"]
 exclude = [".github/", "*.md", "!README.md", "!CHANGELOG.md"]
 
+[badges]
+maintenance = { status = "experimental" }
+
 [lib]
 name = "hyperlite"
 path = "src/lib.rs"

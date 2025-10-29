@@ -4,11 +4,17 @@
 [![Crates.io](https://img.shields.io/crates/v/hyperlite.svg)](https://crates.io/crates/hyperlite)
 [![Documentation](https://docs.rs/hyperlite/badge.svg)](https://docs.rs/hyperlite)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Status: Beta](https://img.shields.io/badge/status-beta-orange.svg)](#project-status)
 
 A lightweight, fast HTTP framework built on hyper, tokio, and tower.
 
+> **Beta notice:** Hyperlite is still undergoing hardening. Expect breaking surface changes and perform a full security review before shipping production traffic through it.
+
 ## Overview
 Hyperlite keeps you close to the metal while smoothing over the rough edges of building HTTP services with `hyper`. It targets teams that need full control of the HTTP layer without vendor lock-in or the churn that comes with higher-level frameworks. Hyperlite composes cleanly with the Tower ecosystem, making it straightforward to layer in middleware such as tracing, CORS, authentication, and rate limiting. Bring your own data structures, serialization, and error handling—Hyperlite stays out of the way.
+
+## Project Status
+Hyperlite is currently in **beta**. The API may change without notice as we gather feedback from early adopters, and the framework has not been through comprehensive production security reviews. Deploy behind proven edge infrastructure (TLS termination, WAF, rate limiting) and add defense-in-depth middleware before relying on it for sensitive workloads.
 
 ## Features
 - ✅ Fast path-based routing via `matchit`
